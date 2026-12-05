@@ -21,15 +21,16 @@
     "test:pay-routes": "node scripts/pay-routes-check.ts",
     "test:toggle": "node scripts/toggle-check.ts",
     "test:signin": "node scripts/signin-check.ts",
+    "test:pq-signin": "node scripts/pq-signin-check.ts",
     "test:exposure": "node scripts/exposure-check.ts",
     "sandbox:reset": "node scripts/sandbox-reset.ts",
     "build:wp-plugin": "node scripts/wp-plugin.ts"
   },
   "dependencies": {
     "@upstash/redis": "^1.35.0",
-    "ox": "^1.8.1",
+    "ox": "^1.9.3",
     "postgres": "3.4.9",
-    "viem": "^2.56.8"
+    "viem": "^2.58.10"
   },
   "devDependencies": {
     "@types/node": "^26.6.3",

@@ -197,7 +197,10 @@ export default function Cheat() {
     let allowed = false, reason: string | undefined
     try { await W.pub.simulateContract({ account: from, ...call } as never); allowed = true } catch (e) {
       const rev = e instanceof BaseError ? e.walk((x) => x instanceof ContractFunctionRevertedError) as ContractFunctionRevertedError | null : null
-      if (rev) reason = rev.data?.errorName ? `Reverted: ${rev.data.errorName}` : "Reverted by Tempo's ReceivePolicyGuard"
+      // Plain words first (Sen's note: "ReceivePolicyGuard" means nothing to a shop owner); the technical name stays in brackets.
+      if (rev) reason = rev.data?.errorName
+        ? `Held's contract refused it (error: ${rev.data.errorName}).`
+        : "Tempo itself blocked it: held money can only go to the merchant or back to the buyer (Tempo's ReceivePolicyGuard)."
     }
     let r: Attempt
     if (allowed) r = { refused: false, reason: 'The chain would allow this, so nothing was sent.' }
@@ -288,12 +291,17 @@ export default function Cheat() {
               )
             })}
           </ul>
-          {tried > 0 && !out && <p className="muted small">{tried} of {CHEATS.length} tried. Still locked: <b className="ink">{locked === null ? '…' : usd(locked)}</b>.</p>}
+          {tried > 0 && !out && (tried < CHEATS.length
+            ? <p className="muted small">{tried} of {CHEATS.length} tried. Still locked: <b className="ink">{locked === null ? '…' : usd(locked)}</b>.</p>
+            // All tried: point at the ending, so the story doesn't stop at "still locked" (Sen's note).
+            : <p className="protect held small">{refused === tried ? `All ${tried} refused` : `${refused} of ${tried} refused`}, and{' '}
+                <b>{locked === null ? '…' : usd(locked)}</b> is still locked. <b>Last step:</b> let it out one of the only two ways{' '}
+                <a href="#cheat-out" onClick={(e) => { e.preventDefault(); document.getElementById('cheat-out')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }}>↓ below</a>.</p>)}
         </div>
       )}
 
       {paid && (
-        <div className="card">
+        <div className="card" id="cheat-out">
           <h2>3. The only two ways out</h2>
           {!out ? <>
             <p>The money can leave only to the merchant or back to the buyer. Pick one:</p>
